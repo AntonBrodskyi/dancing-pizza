@@ -9,7 +9,6 @@ import {
   updatePlayer,
   isLocked,
   feetHitbox,
-  playerAirborne,
 } from "./player.js";
 
 const WORLD = { w: 540, h: 720 };
@@ -183,12 +182,7 @@ export function createGame(canvas, images, audio, controls) {
     if (!overlapping) state.puddleLock = false;
 
     if (overlapping && !state.puddleLock && !isLocked(player) && !state.ended) {
-      if (playerAirborne(player)) {
-        // A dance hop that enters the puddle clears it until the pizza steps out.
-        state.puddleLock = true;
-      } else {
-        triggerPuddle();
-      }
+      triggerPuddle();
     }
 
     if (state.dropped && !near(player.x, state.dropped.x, DROP_RANGE + 18)) {

@@ -49,7 +49,3 @@ export function hopOffset(state, time) {
   const height = state === "CARRY_DANCE" ? 16 : state === "VICTORY" ? 18 : 17;
   return Math.abs(Math.sin(time * freq)) * height;
 }
-
-export function isAirborne(state, time) {
-  return hopOffset(state, time) > 9;
-}

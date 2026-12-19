@@ -18,5 +18,5 @@ Use the on-screen arrows, or the keyboard arrows on desktop. Progress, music, an
 
 - Carry one sack at a time from the left pile to the green zone on the right.
 - Puddles make the pizza slip. A carried sack drops and must be picked up again.
-- A dance hop that enters a puddle clears it. Landing in the puddle causes a slip.
+- The dance hop is animation only. Stepping on a puddle slips even mid-hop.
 - Clear the sack goal before time runs out to unlock the next of 10 levels.

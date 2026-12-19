@@ -1,5 +1,5 @@
 import { moveHorizontal } from "./physics.js";
-import { hopOffset, isAirborne } from "./animations.js";
+import { hopOffset } from "./animations.js";
 
 export const STATES = [
   "IDLE_DANCE",
@@ -98,12 +98,8 @@ export function playerHitbox(player, floorY) {
 export function feetHitbox(player, floorY) {
   return {
     x: player.x - 18,
-    y: floorY - 16 - player.y,
+    y: floorY - 16,
     w: 36,
     h: 18,
   };
-}
-
-export function playerAirborne(player) {
-  return isAirborne(player.state, player.stateTime);
 }
