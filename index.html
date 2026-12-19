@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Pizza Delivery Dance</title>
+  <link rel="icon" href="assets/characters/pizza-hero.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/menu.css" />
+  <link rel="stylesheet" href="css/game-ui.css" />
+</head>
+<body>
+  <div id="app">
+    <section id="screen-start" class="screen menu-screen active">
+      <img class="menu-bg" src="assets/backgrounds/menu.png" alt="" />
+      <div class="menu-card">
+        <img class="logo-plate" src="assets/ui/logo-plate.png" alt="" />
+        <h1>Pizza Delivery Dance</h1>
+        <p class="tagline">Heavy sacks. Light feet. Zero chill.</p>
+        <img id="start-hero" class="hero-pizza" src="assets/characters/pizza-hero.png" alt="Dancing pizza courier" />
+        <button id="btn-play" class="btn primary" type="button">Play</button>
+        <div class="toggles">
+          <button id="btn-music-start" class="btn toggle" type="button" aria-pressed="true">
+            <img src="assets/ui/icon-music.png" alt="" /> Music On
+          </button>
+          <button id="btn-sfx-start" class="btn toggle" type="button" aria-pressed="true">
+            <img src="assets/ui/icon-sfx.png" alt="" /> Sound On
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-levels" class="screen menu-screen">
+      <img class="menu-bg" src="assets/backgrounds/menu.png" alt="" />
+      <div class="menu-card">
+        <h2>Choose a Shift</h2>
+        <p class="tagline">Pass a level to unlock the next one.</p>
+        <div id="level-grid" class="level-grid"></div>
+        <button id="btn-levels-back" class="btn" type="button">Back</button>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen game-screen">
+      <header class="hud">
+        <div class="hud-item">
+          <img src="assets/ui/icon-timer.png" alt="" />
+          <span id="hud-timer">60</span>
+        </div>
+        <div class="hud-item">
+          <img src="assets/ui/icon-counter.png" alt="" />
+          <span id="hud-count">0 / 5</span>
+        </div>
+        <div class="hud-level">Lv <span id="hud-level">1</span></div>
+        <button id="btn-pause" class="hud-pause" type="button" aria-label="Pause">
+          <img src="assets/ui/icon-pause.png" alt="Pause" />
+        </button>
+      </header>
+      <canvas id="game-canvas" width="540" height="720"></canvas>
+      <div class="controls">
+        <button id="btn-left" class="arrow-btn" type="button" aria-label="Move left">
+          <img src="assets/ui/arrow-left.png" alt="" />
+        </button>
+        <button id="btn-right" class="arrow-btn" type="button" aria-label="Move right">
+          <img src="assets/ui/arrow-right.png" alt="" />
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-victory" class="screen menu-screen">
+      <img class="menu-bg" src="assets/backgrounds/menu.png" alt="" />
+      <div class="menu-card">
+        <h2>Shift Complete!</h2>
+        <p id="victory-copy" class="tagline">The pizza danced every sack home.</p>
+        <img class="hero-pizza" src="assets/characters/pizza-victory.png" alt="Victory dance" />
+        <button id="btn-next" class="btn primary" type="button">Next Level</button>
+        <button id="btn-victory-menu" class="btn" type="button">Level Select</button>
+      </div>
+    </section>
+
+    <section id="screen-defeat" class="screen menu-screen">
+      <img class="menu-bg" src="assets/backgrounds/menu.png" alt="" />
+      <div class="menu-card">
+        <h2>Time Melted!</h2>
+        <p class="tagline">The slice flopped. The sacks did not.</p>
+        <img class="hero-pizza" src="assets/characters/pizza-defeat.png" alt="Funny defeat" />
+        <button id="btn-retry" class="btn primary" type="button">Retry</button>
+        <button id="btn-defeat-menu" class="btn" type="button">Main Menu</button>
+      </div>
+    </section>
+
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="menu-card pause-card">
+        <h2>Paused</h2>
+        <p class="tagline">The pizza is still grooving in place.</p>
+        <button id="btn-resume" class="btn primary" type="button">Resume</button>
+        <button id="btn-restart" class="btn" type="button">Restart</button>
+        <button id="btn-pause-menu" class="btn" type="button">Main Menu</button>
+        <div class="toggles">
+          <button id="btn-music-pause" class="btn toggle" type="button">
+            <img src="assets/ui/icon-music.png" alt="" /> Music On
+          </button>
+          <button id="btn-sfx-pause" class="btn toggle" type="button">
+            <img src="assets/ui/icon-sfx.png" alt="" /> Sound On
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
