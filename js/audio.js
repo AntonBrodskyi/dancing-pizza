@@ -20,6 +20,15 @@ export function createAudio(initial) {
   let sfxGain = null;
   let unlocked = false;
   let htmlFallback = {};
+  let silentNode = null;
+
+  function enablePlaybackSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {
+      /* Older Safari has no audio session control. */
+    }
+  }
 
   function ensureContext() {
     if (!ctx) {
@@ -35,52 +44,95 @@ export function createAudio(initial) {
     return ctx;
   }
 
+  function decodeBuffer(data) {
+    const context = ensureContext();
+    return new Promise((resolve, reject) => {
+      const copy = data.slice(0);
+      const maybePromise = context.decodeAudioData(copy, resolve, reject);
+      if (maybePromise && typeof maybePromise.then === "function") {
+        maybePromise.then(resolve, reject);
+      }
+    });
+  }
+
   async function decode(url) {
     const res = await fetch(url);
     const data = await res.arrayBuffer();
-    return ensureContext().decodeAudioData(data.slice(0));
+    return decodeBuffer(data);
+  }
+
+  function makeHtmlAudio(url) {
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    audio.playsInline = true;
+    audio.setAttribute("playsinline", "");
+    audio.setAttribute("webkit-playsinline", "");
+    return audio;
   }
 
   async function load() {
+    enablePlaybackSession();
     ensureContext();
     await Promise.all(
       Object.entries(FILES).map(async ([key, url]) => {
         try {
           buffers[key] = await decode(url);
         } catch {
-          const audio = new Audio(url);
-          audio.preload = "auto";
-          htmlFallback[key] = audio;
+          htmlFallback[key] = makeHtmlAudio(url);
         }
       })
     );
   }
 
-  async function unlock() {
+  function playSilentUnlock() {
+    if (!ctx) return;
+    try {
+      const buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+      silentNode = ctx.createBufferSource();
+      silentNode.buffer = buffer;
+      silentNode.connect(ctx.destination);
+      silentNode.start(0);
+    } catch {
+      /* A failed silent tick should not block later sounds. */
+    }
+  }
+
+  function unlock() {
+    enablePlaybackSession();
     ensureContext();
-    if (ctx.state === "suspended") await ctx.resume();
+    if (ctx.state !== "running") {
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
+    }
+    playSilentUnlock();
     unlocked = true;
     if (musicOn) startMusic();
   }
 
   function playBuffer(key, loop = false) {
     if (!buffers[key] || !ctx) return null;
+    if (ctx.state !== "running") {
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
+    }
     const src = ctx.createBufferSource();
     src.buffer = buffers[key];
     src.loop = loop;
     src.connect(loop ? musicGain : sfxGain);
-    src.start();
+    src.start(0);
     return src;
   }
 
   function playHtml(key, loop = false) {
     const base = htmlFallback[key];
-    if (!base) return;
+    if (!base) return null;
     const node = loop ? base : base.cloneNode();
+    node.playsInline = true;
     node.loop = loop;
     node.volume = loop ? (musicOn ? 0.34 : 0) : sfxOn ? 0.7 : 0;
-    node.currentTime = 0;
-    node.play().catch(() => {});
+    try { node.currentTime = 0; } catch { /* iOS may reject seek before metadata */ }
+    const playPromise = node.play();
+    if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => {});
     return node;
   }
 

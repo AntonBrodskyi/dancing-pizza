@@ -113,8 +113,8 @@ function closePause() {
 
 function bindUi() {
   const click = (id, fn) => {
-    document.getElementById(id).addEventListener("click", async () => {
-      await audio.unlock();
+    document.getElementById(id).addEventListener("click", () => {
+      audio.unlock();
       audio.play("click");
       fn();
     });
@@ -150,16 +150,19 @@ function bindUi() {
     }
   });
 
-  const toggleMusic = async () => {
-    await audio.unlock();
+  const toggleMusic = () => {
+    audio.unlock();
     audio.setMusic(!audio.musicOn);
     persistAudio();
   };
-  const toggleSfx = async () => {
-    await audio.unlock();
+  const toggleSfx = () => {
+    audio.unlock();
     audio.setSfx(!audio.sfxOn);
     persistAudio();
   };
+  const unlockFromGesture = () => audio.unlock();
+  document.addEventListener("pointerdown", unlockFromGesture, { passive: true });
+  document.addEventListener("touchstart", unlockFromGesture, { passive: true });
   document.getElementById("btn-music-start").addEventListener("click", toggleMusic);
   document.getElementById("btn-music-pause").addEventListener("click", toggleMusic);
   document.getElementById("btn-sfx-start").addEventListener("click", toggleSfx);
@@ -169,6 +172,9 @@ function bindUi() {
     if (document.hidden) openPause();
   });
   window.addEventListener("blur", () => openPause());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) audio.unlock();
+  });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" || event.key === "p" || event.key === "P") {
       if (showing === "game" && pauseOverlay.classList.contains("hidden")) openPause();
