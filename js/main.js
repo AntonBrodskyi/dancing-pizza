@@ -231,7 +231,11 @@ function loop(ts) {
 
 async function boot() {
   audio = createAudio(progress);
-  controls = createControls(document.getElementById("btn-left"), document.getElementById("btn-right"));
+  controls = createControls(
+    document.getElementById("btn-left"),
+    document.getElementById("btn-right"),
+    document.getElementById("btn-jump")
+  );
   bindUi();
   refreshToggles();
   const images = await loadImages();

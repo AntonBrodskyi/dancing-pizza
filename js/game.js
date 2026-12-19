@@ -213,7 +213,8 @@ export function createGame(canvas, images, audio, controls) {
 
     state.timeLeft = Math.max(0, state.timeLeft - dt);
     const dir = isLocked(player) ? 0 : controls.direction();
-    updatePlayer(player, dir, dt, { minX: 46, maxX: 500 });
+    const jump = !isLocked(player) && controls.consumeJump();
+    updatePlayer(player, dir, dt, { minX: 46, maxX: 500 }, jump);
     updateActions(dt);
     if (!state.ended) updateWorld();
 
@@ -263,7 +264,7 @@ export function createGame(canvas, images, audio, controls) {
       ctx.fillStyle = "#3a2418";
       ctx.font = "bold 15px Trebuchet MS, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Grab sacks on the left, dance them right!", 270, 200);
+      ctx.fillText("Grab a sack, then jump over the puddle!", 270, 200);
     }
   }
 

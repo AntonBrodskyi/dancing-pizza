@@ -42,6 +42,9 @@ export function createPlayer() {
     speed: 248,
     width: 54,
     height: 92,
+    jumpY: 0,
+    vy: 0,
+    grounded: true,
   };
 }
 
@@ -69,12 +72,19 @@ export function resetPlayer(player, x) {
   player.carrying = false;
   player.slipHadSack = false;
   player.pickupFromDrop = false;
+  player.jumpY = 0;
+  player.vy = 0;
+  player.grounded = true;
   forceState(player, "IDLE_DANCE");
 }
 
-export function updatePlayer(player, dir, dt, bounds) {
+export function updatePlayer(player, dir, dt, bounds, jump) {
   player.stateTime += dt;
-  if (!isLocked(player)) {
+  if (isLocked(player)) {
+    player.jumpY = 0;
+    player.vy = 0;
+    player.grounded = true;
+  } else {
     if (dir !== 0) {
       player.facing = dir;
       player.x = moveHorizontal(player.x, dir, player.speed, dt, bounds.minX, bounds.maxX);
@@ -82,8 +92,21 @@ export function updatePlayer(player, dir, dt, bounds) {
     } else {
       setState(player, player.carrying ? "CARRY_DANCE" : "IDLE_DANCE");
     }
+    if (jump && player.grounded) {
+      player.vy = 400;
+      player.grounded = false;
+    }
+    if (!player.grounded) {
+      player.vy -= 900 * dt;
+      player.jumpY += player.vy * dt;
+      if (player.jumpY <= 0) {
+        player.jumpY = 0;
+        player.vy = 0;
+        player.grounded = true;
+      }
+    }
   }
-  player.y = hopOffset(player.state, player.stateTime);
+  player.y = player.jumpY + hopOffset(player.state, player.stateTime);
 }
 
 export function playerHitbox(player, floorY) {
@@ -98,7 +121,7 @@ export function playerHitbox(player, floorY) {
 export function feetHitbox(player, floorY) {
   return {
     x: player.x - 18,
-    y: floorY - 16,
+    y: floorY - 16 - player.y,
     w: 36,
     h: 18,
   };

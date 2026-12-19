@@ -1,5 +1,6 @@
-export function createControls(leftBtn, rightBtn) {
+export function createControls(leftBtn, rightBtn, jumpBtn) {
   const held = { left: false, right: false };
+  let jumpQueued = false;
 
   function setHold(side, value, btn) {
     held[side] = value;
@@ -30,10 +31,28 @@ export function createControls(leftBtn, rightBtn) {
   bind(leftBtn, "left");
   bind(rightBtn, "right");
 
+  const jumpDown = (event) => {
+    event.preventDefault();
+    jumpQueued = true;
+    jumpBtn.classList.add("held");
+  };
+  const jumpUp = (event) => {
+    event.preventDefault();
+    jumpBtn.classList.remove("held");
+  };
+  jumpBtn.addEventListener("pointerdown", jumpDown);
+  jumpBtn.addEventListener("pointerup", jumpUp);
+  jumpBtn.addEventListener("pointercancel", jumpUp);
+  jumpBtn.addEventListener("pointerleave", jumpUp);
+
   const keys = { left: false, right: false };
   window.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") keys.left = true;
     if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") keys.right = true;
+    if ((event.key === " " || event.key === "ArrowUp" || event.key === "w" || event.key === "W") && !event.repeat) {
+      event.preventDefault();
+      jumpQueued = true;
+    }
   });
   window.addEventListener("keyup", (event) => {
     if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") keys.left = false;
@@ -49,13 +68,20 @@ export function createControls(leftBtn, rightBtn) {
       if (right) return 1;
       return 0;
     },
+    consumeJump() {
+      const jump = jumpQueued;
+      jumpQueued = false;
+      return jump;
+    },
     reset() {
       held.left = false;
       held.right = false;
       keys.left = false;
       keys.right = false;
+      jumpQueued = false;
       leftBtn.classList.remove("held");
       rightBtn.classList.remove("held");
+      jumpBtn.classList.remove("held");
     },
   };
 }

@@ -46,6 +46,6 @@ export function hopOffset(state, time) {
   if (state === "FALL" || state === "SLIP" || state === "PICK_UP" || state === "UNLOAD") return 0;
   if (state === "DEFEAT") return Math.sin(time * 6) * 2;
   const freq = state === "VICTORY" ? 10 : state === "WALK_DANCE" || state === "CARRY_DANCE" ? 9 : 7;
-  const height = state === "CARRY_DANCE" ? 16 : state === "VICTORY" ? 18 : 17;
+  const height = state === "CARRY_DANCE" ? 8 : state === "VICTORY" ? 12 : 9;
   return Math.abs(Math.sin(time * freq)) * height;
 }
