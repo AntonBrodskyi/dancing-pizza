@@ -102,34 +102,6 @@
   margin-top: 8px;
 }
 
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
-}
-
-.level-btn {
-  aspect-ratio: 1;
-  border-radius: 16px;
-  border: 3px solid #3a2418;
-  background: #f6c44a;
-  font-weight: 800;
-  font-size: 20px;
-  color: #3a2418;
-  box-shadow: 0 3px 0 #3a2418;
-}
-
-.level-btn.done {
-  background: #78c878;
-}
-
-.level-btn.locked {
-  background: #cbb89a;
-  color: #6a5644;
-  box-shadow: none;
-}
-
 .overlay {
   position: absolute;
   inset: 0;

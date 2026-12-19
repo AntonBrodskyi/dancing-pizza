@@ -2,7 +2,6 @@ import { loadProgress, saveSettings, markLevelComplete } from "./storage.js";
 import { createAudio } from "./audio.js";
 import { createControls } from "./controls.js";
 import { createGame } from "./game.js";
-import { LEVELS } from "./levels.js";
 
 const IMAGE_PATHS = {
   sheet: "assets/characters/pizza-sheet.png",
@@ -16,7 +15,6 @@ const IMAGE_PATHS = {
 
 const screens = {
   start: document.getElementById("screen-start"),
-  levels: document.getElementById("screen-levels"),
   game: document.getElementById("screen-game"),
   victory: document.getElementById("screen-victory"),
   defeat: document.getElementById("screen-defeat"),
@@ -62,28 +60,6 @@ function persistAudio() {
   refreshToggles();
 }
 
-function renderLevels() {
-  progress = loadProgress();
-  const grid = document.getElementById("level-grid");
-  grid.innerHTML = "";
-  LEVELS.forEach((level) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "level-btn";
-    btn.textContent = String(level.id);
-    const unlocked = level.id <= progress.unlocked;
-    if (!unlocked) btn.classList.add("locked");
-    if (progress.completed.includes(level.id)) btn.classList.add("done");
-    btn.disabled = !unlocked;
-    btn.addEventListener("click", () => {
-      if (!unlocked) return;
-      audio.play("click");
-      beginLevel(level.id);
-    });
-    grid.appendChild(btn);
-  });
-}
-
 function beginLevel(levelId) {
   currentLevel = levelId;
   game.startLevel(levelId);
@@ -120,11 +96,7 @@ function bindUi() {
     });
   };
 
-  click("btn-play", () => {
-    renderLevels();
-    showScreen("levels");
-  });
-  click("btn-levels-back", () => showScreen("start"));
+  click("btn-play", () => beginLevel(1));
   click("btn-pause", () => openPause());
   click("btn-resume", () => closePause());
   click("btn-restart", () => {
@@ -137,14 +109,10 @@ function bindUi() {
   });
   click("btn-retry", () => beginLevel(currentLevel));
   click("btn-defeat-menu", () => showScreen("start"));
-  click("btn-victory-menu", () => {
-    renderLevels();
-    showScreen("levels");
-  });
+  click("btn-victory-menu", () => showScreen("start"));
   click("btn-next", () => {
     if (currentLevel >= 10) {
-      renderLevels();
-      showScreen("levels");
+      showScreen("start");
     } else {
       beginLevel(currentLevel + 1);
     }
@@ -226,7 +194,7 @@ function loop(ts) {
         currentLevel >= 10
           ? "Final shift done. The warehouse is still dancing."
           : `Level ${currentLevel} cleared. Next sack pile awaits.`;
-      document.getElementById("btn-next").textContent = currentLevel >= 10 ? "Level Select" : "Next Level";
+      document.getElementById("btn-next").textContent = currentLevel >= 10 ? "Main Menu" : "Next Level";
       showScreen("victory");
     } else if (result === "defeat") {
       showScreen("defeat");

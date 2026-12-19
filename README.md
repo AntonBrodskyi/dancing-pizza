@@ -19,4 +19,4 @@ Use the on-screen arrows and Jump button, or the keyboard arrows and Space on de
 - Carry one sack at a time from the left pile to the green zone on the right.
 - Puddles make the pizza slip. A carried sack drops and must be picked up again.
 - Jump to clear a puddle. The dance hop is too small to cross it. Landing in a puddle still slips.
-- Clear the sack goal before time runs out to unlock the next of 10 levels.
+- Play starts on level 1. Clear the sack goal before time runs out, then continue to the next of 10 levels.
